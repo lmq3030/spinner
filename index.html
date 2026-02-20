@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>马年大吉 · 幸运大转盘</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700;900&family=ZCOOL+KuaiLe&display=swap');
+
+  :root {
+    --pink: #FF7EB3;
+    --pink-light: #FFB3D9;
+    --pink-deep: #E85D8A;
+    --peach: #FFCBA4;
+    --peach-light: #FFE0C4;
+    --gold: #FFD700;
+    --gold-soft: #FFE88D;
+    --lavender: #D4A5FF;
+    --mint: #A8E6CF;
+    --sky: #87CEEB;
+    --cream: #FFF8F0;
+    --text: #5A3E5C;
+    --text-light: #8B6E8E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: var(--cream);
+    font-family: 'ZCOOL KuaiLe', 'Noto Serif SC', cursive, serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* === Animated Gradient Background === */
+  .bg-gradient {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #FFF8F0 0%, #FFE8F0 25%, #FFF0E8 50%, #F0E8FF 75%, #E8FFF0 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease-in-out infinite;
+    z-index: 0;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    25% { background-position: 100% 0%; }
+    50% { background-position: 100% 100%; }
+    75% { background-position: 0% 100%; }
+  }
+
+  /* === Particle Canvas (sakura + sparkles) === */
+  #particleCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* === Ambient Light Orbs === */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    filter: blur(40px);
+    opacity: 0.15;
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+
+  .orb:nth-child(1) { width: 200px; height: 200px; background: var(--pink-light); top: 10%; left: 5%; animation-delay: 0s; }
+  .orb:nth-child(2) { width: 160px; height: 160px; background: var(--lavender); top: 60%; right: 5%; animation-delay: 2s; }
+  .orb:nth-child(3) { width: 180px; height: 180px; background: var(--gold-soft); bottom: 10%; left: 30%; animation-delay: 4s; }
+  .orb:nth-child(4) { width: 140px; height: 140px; background: var(--mint); top: 30%; right: 20%; animation-delay: 6s; }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(20px, -30px) scale(1.1); }
+    50% { transform: translate(-10px, 20px) scale(0.9); }
+    75% { transform: translate(15px, 10px) scale(1.05); }
+  }
+
+  /* === Animal Avatar === */
+  .animal-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--pink-light);
+    box-shadow: 0 3px 12px rgba(255,126,179,0.15);
+    cursor: pointer;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    flex-shrink: 0;
+    background: white;
+    position: relative;
+  }
+
+  .animal-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .animal-avatar:hover {
+    transform: scale(1.15) rotate(-5deg);
+    box-shadow: 0 6px 20px rgba(255,126,179,0.3), 0 0 20px rgba(255,126,179,0.15);
+  }
+
+  .animal-avatar:active { transform: scale(0.9); }
+
+  .animal-avatar.wiggle { animation: avatarWiggle 0.5s ease-in-out; }
+
+  @keyframes avatarWiggle {
+    0% { transform: rotate(0); }
+    20% { transform: rotate(-15deg) scale(1.15); }
+    40% { transform: rotate(12deg) scale(1.2); }
+    60% { transform: rotate(-8deg) scale(1.1); }
+    80% { transform: rotate(5deg); }
+    100% { transform: rotate(0); }
+  }
+
+  .animal-avatar.cheer { animation: avatarCheer 0.4s ease-in-out infinite alternate; }
+
+  @keyframes avatarCheer {
+    0% { transform: translateY(0) scale(1) rotate(-3deg); }
+    100% { transform: translateY(-10px) scale(1.1) rotate(3deg); }
+  }
+
+  .animal-avatar.sm { width: 48px; height: 48px; border-width: 2px; }
+  .animal-avatar.lg { width: 80px; height: 80px; border-width: 4px; }
+  .animal-avatar.xl {
+    width: clamp(110px, 30vw, 180px);
+    height: clamp(110px, 30vw, 180px);
+    border-width: 4px;
+    border-color: var(--gold-soft);
+    box-shadow: 0 6px 24px rgba(255,215,0,0.25), 0 0 0 6px rgba(255,179,217,0.15), 0 0 40px rgba(255,126,179,0.1);
+  }
+
+  .animal-avatar.border-lavender { border-color: var(--lavender); }
+  .animal-avatar.border-mint { border-color: var(--mint); }
+  .animal-avatar.border-peach { border-color: var(--peach); }
+
+  /* === Welcome Screen === */
+  .welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(255,248,240,0.92) 0%, rgba(255,240,232,0.95) 50%, rgba(255,232,240,0.92) 100%);
+    backdrop-filter: blur(12px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .welcome-screen.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  /* Staggered entrance — use combined animations for elements that have continuous effects */
+  @keyframes welcomeEntrance {
+    from { opacity: 0; transform: translateY(30px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .welcome-screen > .welcome-sparkles {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards,
+               sparkleGlow 2s ease-in-out 0.9s infinite,
+               sparkleFloat 3s ease-in-out 0.9s infinite;
+  }
+
+  .welcome-screen > .welcome-subtitle {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s forwards;
+  }
+
+  .welcome-screen > .welcome-companions {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s forwards;
+  }
+
+  .welcome-screen > .welcome-title {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards,
+               titlePulse 3s ease-in-out 1.2s infinite;
+  }
+
+  .welcome-screen > .welcome-btn {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s forwards,
+               btnPulse 2s ease-in-out 1.65s infinite;
+  }
+
+  .welcome-screen > .welcome-deco {
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.0s forwards;
+  }
+
+  .welcome-mascot {
+    position: relative;
+    opacity: 0;
+    animation: welcomeEntrance 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s forwards,
+               mascotBounce 1.2s ease-in-out 1.05s infinite;
+    filter: drop-shadow(0 8px 20px rgba(255,126,179,0.25));
+  }
+
+  /* Glow ring around mascot */
+  .welcome-mascot::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    background: conic-gradient(from 0deg, var(--pink-light), var(--gold-soft), var(--lavender), var(--mint), var(--pink-light)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: glowRingSpin 4s linear infinite;
+    opacity: 0.6;
+  }
+
+  @keyframes glowRingSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes mascotBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-18px) rotate(3deg); }
+  }
+
+  .welcome-sparkles {
+    font-size: 1.5rem;
+    letter-spacing: 8px;
+    margin-bottom: 4px;
+    animation: sparkleGlow 2s ease-in-out infinite, sparkleFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes sparkleGlow {
+    0%, 100% { opacity: 0.4; text-shadow: 0 0 10px rgba(255,215,0,0); }
+    50% { opacity: 0.9; text-shadow: 0 0 20px rgba(255,215,0,0.3); }
+  }
+
+  @keyframes sparkleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .welcome-title {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    color: var(--pink-deep);
+    text-shadow: 2px 2px 0 var(--gold-soft), 0 4px 12px rgba(255,126,179,0.15);
+    margin-bottom: 6px;
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { text-shadow: 2px 2px 0 var(--gold-soft), 0 4px 12px rgba(255,126,179,0.15); }
+    50% { text-shadow: 2px 2px 0 var(--gold-soft), 0 4px 20px rgba(255,126,179,0.3), 0 0 40px rgba(255,215,0,0.1); }
+  }
+
+  .welcome-subtitle {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.9rem, 2.2vw, 1.2rem);
+    color: var(--text-light);
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+  }
+
+  .welcome-companions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .welcome-companions .animal-avatar {
+    animation: companionFloat 3s ease-in-out infinite;
+  }
+  .welcome-companions .animal-avatar:nth-child(1) { animation-delay: 0s; }
+  .welcome-companions .animal-avatar:nth-child(2) { animation-delay: 0.8s; }
+  .welcome-companions .animal-avatar:nth-child(3) { animation-delay: 1.6s; }
+
+  @keyframes companionFloat {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
+  .welcome-btn {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+    color: white;
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    border: 3px solid var(--pink-light);
+    border-radius: 60px;
+    padding: 16px 52px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255,126,179,0.35), 0 0 0 6px rgba(255,179,217,0.2);
+    transition: transform 0.2s, box-shadow 0.2s;
+    touch-action: manipulation;
+    min-height: 60px;
+    min-width: 200px;
+    position: relative;
+    overflow: hidden;
+    animation: btnPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 6px 24px rgba(255,126,179,0.35), 0 0 0 6px rgba(255,179,217,0.2); }
+    50% { box-shadow: 0 6px 32px rgba(255,126,179,0.5), 0 0 0 10px rgba(255,179,217,0.3), 0 0 60px rgba(255,126,179,0.15); }
+  }
+
+  .welcome-btn::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 62px;
+    background: linear-gradient(135deg, var(--gold-soft), var(--pink-light), var(--lavender), var(--gold-soft));
+    background-size: 300% 300%;
+    animation: borderFlow 3s ease-in-out infinite;
+    z-index: -1;
+  }
+
+  @keyframes borderFlow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .welcome-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+    animation: btnShine 2.5s ease-in-out infinite;
+  }
+
+  @keyframes btnShine {
+    0% { transform: translateX(-100%) skewX(-15deg); }
+    50%, 100% { transform: translateX(100%) skewX(-15deg); }
+  }
+
+  .welcome-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 36px rgba(255,126,179,0.5), 0 0 0 10px rgba(255,179,217,0.3);
+  }
+  .welcome-btn:active { transform: scale(0.97); }
+
+  .welcome-deco {
+    font-size: 0.85rem;
+    color: var(--lavender);
+    letter-spacing: 8px;
+    margin-top: 28px;
+    opacity: 0.5;
+  }
+
+  /* === End Screen === */
+  .end-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-y: auto;
+  }
+
+  .end-screen.show { display: flex; }
+
+  .end-screen > * {
+    opacity: 0;
+    animation: welcomeEntrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .end-screen > *:nth-child(1) { animation-delay: 0.1s; }
+  .end-screen > *:nth-child(2) { animation-delay: 0.25s; }
+  .end-screen > *:nth-child(3) { animation-delay: 0.4s; }
+  .end-screen > *:nth-child(4) { animation-delay: 0.55s; }
+  .end-screen > *:nth-child(5) { animation-delay: 0.7s; }
+  .end-screen > *:nth-child(6) { animation-delay: 0.85s; }
+
+  .end-title {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--pink-deep);
+    text-shadow: 2px 2px 0 var(--gold-soft);
+    margin-bottom: 6px;
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  .end-subtitle {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .end-celebration {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .end-celebration .animal-avatar {
+    animation: avatarCheer 0.4s ease-in-out infinite alternate;
+  }
+  .end-celebration .animal-avatar:nth-child(1) { animation-delay: 0s; }
+  .end-celebration .animal-avatar:nth-child(2) { animation-delay: 0.1s; }
+  .end-celebration .animal-avatar:nth-child(3) { animation-delay: 0.2s; }
+  .end-celebration .animal-avatar:nth-child(4) { animation-delay: 0.3s; }
+
+  .end-prizes {
+    width: min(380px, 90vw);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .end-prize-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border: 2px solid var(--pink-light);
+    border-radius: 16px;
+    animation: prizeSlideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    box-shadow: 0 2px 12px rgba(255,126,179,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .end-prize-item:hover {
+    transform: translateX(6px);
+    box-shadow: 0 4px 16px rgba(255,126,179,0.2);
+  }
+
+  @keyframes prizeSlideIn {
+    from { opacity: 0; transform: translateX(-40px) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .end-prize-num {
+    font-size: 1.2rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(255,126,179,0.1), rgba(212,165,255,0.1));
+  }
+
+  .end-prize-name {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .end-prize-desc {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-left: auto;
+  }
+
+  .end-prize-actual {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.9rem;
+    color: var(--pink-deep);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .end-no-prizes {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.1rem;
+    color: #bbb;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .end-btn {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    color: white;
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    border: 3px solid var(--pink-light);
+    border-radius: 60px;
+    padding: 14px 44px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255,126,179,0.3);
+    transition: transform 0.2s;
+    touch-action: manipulation;
+    min-height: 52px;
+    animation: btnPulse 2s ease-in-out infinite;
+  }
+
+  .end-btn:hover { transform: scale(1.05); }
+  .end-btn:active { transform: scale(0.97); }
+
+  /* === Main Container === */
+  .container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 12px 16px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 8px;
+    animation: fadeInDown 0.8s ease-out;
+  }
+
+  .header-deco {
+    font-size: 0.8rem;
+    color: var(--lavender);
+    letter-spacing: 8px;
+    opacity: 0.6;
+  }
+
+  .title {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+    color: var(--pink-deep);
+    text-shadow: 2px 2px 0 var(--gold-soft);
+    position: relative;
+    display: inline-block;
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+
+  .title::before, .title::after {
+    content: '🐴';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.55em;
+  }
+  .title::before { left: -1.3em; transform: translateY(-50%) scaleX(-1); }
+  .title::after { right: -1.3em; }
+
+  .subtitle {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.7rem, 1.6vw, 0.9rem);
+    color: var(--text-light);
+    letter-spacing: 4px;
+  }
+
+  /* === Wheel === */
+  .wheel-area {
+    position: relative;
+    width: min(500px, 78vw);
+    height: min(500px, 78vw);
+    margin: 28px 0;
+  }
+
+  /* Glow aura behind wheel */
+  .wheel-glow {
+    position: absolute;
+    inset: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,126,179,0.08) 0%, transparent 70%);
+    z-index: 0;
+    transition: all 0.5s ease-out;
+  }
+
+  .wheel-glow.active {
+    background: radial-gradient(circle, rgba(255,126,179,0.2) 0%, rgba(255,215,0,0.1) 40%, transparent 70%);
+    animation: glowPulse 0.8s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+  }
+
+  .wheel-outer-ring {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      var(--pink-light) 0deg, var(--peach-light) 22.5deg,
+      var(--gold-soft) 45deg, var(--mint) 67.5deg,
+      var(--sky) 90deg, var(--lavender) 112.5deg,
+      var(--pink-light) 135deg, var(--peach-light) 157.5deg,
+      var(--gold-soft) 180deg, var(--mint) 202.5deg,
+      var(--sky) 225deg, var(--lavender) 247.5deg,
+      var(--pink-light) 270deg, var(--peach-light) 292.5deg,
+      var(--gold-soft) 315deg, var(--mint) 337.5deg,
+      var(--pink-light) 360deg
+    );
+    box-shadow: 0 0 24px rgba(255,126,179,0.2), 0 0 48px rgba(212,165,255,0.12), inset 0 0 16px rgba(255,255,255,0.4);
+    z-index: 1;
+    transition: box-shadow 0.5s;
+  }
+
+  .wheel-outer-ring.active {
+    box-shadow: 0 0 40px rgba(255,126,179,0.4), 0 0 80px rgba(212,165,255,0.2), inset 0 0 20px rgba(255,255,255,0.5);
+    animation: ringPulse 0.6s ease-in-out infinite;
+  }
+
+  @keyframes ringPulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(255,126,179,0.4), 0 0 80px rgba(212,165,255,0.2); }
+    50% { box-shadow: 0 0 60px rgba(255,126,179,0.5), 0 0 100px rgba(255,215,0,0.2); }
+  }
+
+  .bulbs {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  .bulb {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold-soft);
+    box-shadow: 0 0 6px var(--gold), 0 0 12px rgba(255,215,0,0.3);
+    transition: all 0.3s;
+  }
+
+  .bulb.alt {
+    background: var(--pink-light);
+    box-shadow: 0 0 6px var(--pink-light), 0 0 12px rgba(255,179,217,0.3);
+  }
+
+  @keyframes bulbBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .bulb:nth-child(odd) { animation: bulbBlink 1.5s ease-in-out infinite; }
+  .bulb:nth-child(even) { animation: bulbBlink 1.5s ease-in-out infinite 0.75s; }
+
+  /* Fast blink during spin */
+  .bulbs.active .bulb:nth-child(odd) { animation: bulbBlink 0.3s ease-in-out infinite; }
+  .bulbs.active .bulb:nth-child(even) { animation: bulbBlink 0.3s ease-in-out infinite 0.15s; }
+
+  .wheel-inner-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 4px solid var(--pink-light);
+    box-shadow: inset 0 0 12px rgba(255,126,179,0.1);
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    position: relative;
+    transition: none;
+  }
+
+  .wheel.spinning {
+    transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+  }
+
+  .pointer-container {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    filter: drop-shadow(0 3px 6px rgba(255,107,129,0.3));
+    transition: filter 0.3s;
+  }
+
+  .pointer-container.active {
+    filter: drop-shadow(0 3px 12px rgba(255,107,129,0.5));
+    animation: pointerBounce 0.3s ease-in-out infinite;
+  }
+
+  @keyframes pointerBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(3px); }
+  }
+
+  .pointer {
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 40px solid var(--pink);
+    position: relative;
+  }
+
+  .pointer::after {
+    content: '';
+    position: absolute;
+    top: -44px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    background: linear-gradient(135deg, var(--pink-light), var(--pink));
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 0 10px rgba(255,126,179,0.4);
+  }
+
+  /* === Center Button === */
+  .center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    border: 4px solid white;
+    box-shadow: 0 0 20px rgba(255,126,179,0.4), 0 4px 16px rgba(255,107,129,0.3), inset 0 2px 6px rgba(255,255,255,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+    user-select: none;
+    touch-action: manipulation;
+    animation: centerBtnGlow 2s ease-in-out infinite;
+  }
+
+  @keyframes centerBtnGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,126,179,0.4), 0 4px 16px rgba(255,107,129,0.3); }
+    50% { box-shadow: 0 0 30px rgba(255,126,179,0.5), 0 4px 24px rgba(255,107,129,0.4), 0 0 50px rgba(255,126,179,0.15); }
+  }
+
+  .center-btn:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 36px rgba(255,126,179,0.5), 0 6px 24px rgba(255,107,129,0.3);
+  }
+  .center-btn:active { transform: translate(-50%, -50%) scale(0.96); }
+  .center-btn.disabled { cursor: not-allowed; opacity: 0.6; animation: none; }
+  .center-btn.disabled:hover { transform: translate(-50%, -50%); }
+
+  .center-btn-text {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.5rem;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    line-height: 1;
+  }
+
+  .center-btn-sub {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.8);
+    margin-top: 2px;
+    letter-spacing: 2px;
+  }
+
+  /* === Speed Lines (during spin) === */
+  .speed-lines {
+    position: absolute;
+    inset: -60px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .speed-lines.active { opacity: 1; }
+
+  .speed-line {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--pink-light), transparent);
+    transform-origin: center top;
+    animation: speedLineFlash 0.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes speedLineFlash {
+    0% { opacity: 0.1; height: 30px; }
+    100% { opacity: 0.5; height: 50px; }
+  }
+
+  /* === Cheerleader Bar === */
+  .cheerleader-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(10px, 3vw, 20px);
+    margin-top: 4px;
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+  }
+
+  .cheerleader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cheerleader-name {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.65rem;
+    color: var(--text-light);
+    opacity: 0.6;
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: white;
+    border: 2px solid var(--pink-light);
+    border-radius: 12px;
+    padding: 3px 8px;
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.65rem;
+    color: var(--text);
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+    transition: opacity 0.3s, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(255,126,179,0.12);
+    min-height: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+  }
+
+  .speech-bubble.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    height: auto;
+    padding: 3px 8px;
+    border: 2px solid var(--pink-light);
+  }
+
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid white;
+  }
+
+  /* === Flying Hearts (during win) === */
+  .flying-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 98;
+    font-size: 1.5rem;
+    animation: heartFly 2s ease-out forwards;
+  }
+
+  @keyframes heartFly {
+    0% { opacity: 1; transform: translateY(0) scale(0.5) rotate(0); }
+    50% { opacity: 1; transform: translateY(-100px) scale(1.2) rotate(15deg); }
+    100% { opacity: 0; transform: translateY(-200px) scale(0.8) rotate(-10deg); }
+  }
+
+  /* === Golden Burst (win effect) === */
+  .golden-burst {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 97;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255,215,0,0.3) 0%, transparent 60%);
+    transition: opacity 0.15s;
+  }
+
+  .golden-burst.flash {
+    opacity: 1;
+    animation: burstFlash 0.8s ease-out forwards;
+  }
+
+  @keyframes burstFlash {
+    0% { opacity: 0.8; transform: scale(0.8); }
+    30% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.5); }
+  }
+
+  /* === Screen Shake === */
+  .shake { animation: screenShake 0.4s ease-in-out; }
+
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -1px); }
+    80% { transform: translate(2px, 1px); }
+  }
+
+  /* === Controls === */
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .remaining {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.95rem;
+    color: var(--pink-deep);
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    padding: 6px 18px;
+    border-radius: 20px;
+    border: 2px solid var(--pink-light);
+    box-shadow: 0 2px 8px rgba(255,126,179,0.08);
+    transition: all 0.3s;
+  }
+
+  .remaining.exhausted { color: #bbb; border-color: #e5e5e5; background: #fafafa; }
+
+  .reset-btn {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border: 2px solid #e5d5e8;
+    border-radius: 20px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    touch-action: manipulation;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .reset-btn:hover { background: #fdf0fd; border-color: var(--lavender); transform: translateY(-1px); }
+  .reset-btn:active { transform: scale(0.96); }
+
+  /* === Result Modal === */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(90, 62, 92, 0.5);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border: 3px solid var(--pink-light);
+    border-radius: 28px;
+    padding: 28px 24px;
+    text-align: center;
+    position: relative;
+    max-width: 360px;
+    width: 90%;
+    box-shadow: 0 0 60px rgba(255,126,179,0.2), 0 20px 60px rgba(0,0,0,0.1);
+    animation: modalPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .modal-mascot-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .modal-mascot-row .animal-avatar { animation: avatarCheer 0.4s ease-in-out infinite alternate; }
+  .modal-mascot-row .animal-avatar:nth-child(1) { animation-delay: 0s; }
+  .modal-mascot-row .animal-avatar:nth-child(2) { animation-delay: 0.1s; }
+  .modal-mascot-row .animal-avatar:nth-child(3) { animation-delay: 0.2s; }
+
+  .modal-congrats {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.8rem;
+    color: var(--pink-deep);
+    margin-bottom: 6px;
+    animation: titlePulse 2s ease-in-out infinite;
+  }
+
+  .modal-prize {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.3rem;
+    color: var(--text);
+    padding: 12px 16px;
+    background: linear-gradient(135deg, rgba(255,126,179,0.08), rgba(212,165,255,0.08));
+    border-radius: 16px;
+    border: 2px solid var(--pink-light);
+    margin: 10px 0;
+    animation: prizeReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+  }
+
+  @keyframes prizeReveal {
+    from { opacity: 0; transform: scale(0.8) rotateX(20deg); }
+    to { opacity: 1; transform: scale(1) rotateX(0); }
+  }
+
+  .modal-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+
+  .modal-actual {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.1rem;
+    color: var(--pink-deep);
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,126,179,0.08));
+    border: 2px dashed var(--gold-soft);
+    border-radius: 12px;
+    padding: 10px 18px;
+    margin-bottom: 18px;
+    animation: prizeReveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+  }
+
+  .modal-btn {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    color: white;
+    border: 2px solid var(--pink-light);
+    border-radius: 50px;
+    padding: 12px 36px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 12px rgba(255,126,179,0.25);
+    touch-action: manipulation;
+    min-height: 48px;
+  }
+
+  .modal-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,126,179,0.35); }
+
+  .modal-corner {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--pink-light);
+    opacity: 0.5;
+  }
+  .modal-corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-radius: 10px 0 0 0; }
+  .modal-corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-radius: 0 10px 0 0; }
+  .modal-corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-radius: 0 0 0 10px; }
+  .modal-corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-radius: 0 0 10px 0; }
+
+  /* === History === */
+  .history {
+    width: min(560px, 88vw);
+    margin-top: 8px;
+    animation: fadeInUp 0.8s ease-out 0.3s both;
+  }
+
+  .history-title {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.1rem;
+    color: var(--pink-deep);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .history-item {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.8rem;
+    padding: 4px 14px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(8px);
+    border: 2px solid var(--pink-light);
+    border-radius: 20px;
+    color: var(--text);
+    animation: historyPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    box-shadow: 0 1px 4px rgba(255,126,179,0.08);
+    transition: transform 0.2s;
+  }
+
+  .history-item:hover { transform: translateY(-2px) scale(1.05); }
+
+  @keyframes historyPop {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* === Confetti & Effects === */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    overflow: hidden;
+  }
+
+  .confetti {
+    position: absolute;
+    top: -10px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) scale(0.5); opacity: 0; }
+  }
+
+  .firework { position: fixed; pointer-events: none; z-index: 98; }
+  .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.5) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
+  .footer {
+    margin-top: 8px;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.75rem;
+    opacity: 0.5;
+    padding-bottom: 10px;
+  }
+
+  .wheel-canvas { width: 100%; height: 100%; border-radius: 50%; }
+
+  /* === Confirm Dialog === */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(90, 62, 92, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-overlay.show { display: flex; }
+  .confirm-box {
+    background: white;
+    border: 2px solid var(--pink-light);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+    max-width: 300px;
+    width: 85%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+    animation: modalPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .confirm-text {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .confirm-buttons { display: flex; gap: 10px; justify-content: center; }
+  .confirm-yes, .confirm-no {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: 0.95rem;
+    border-radius: 20px;
+    padding: 10px 24px;
+    cursor: pointer;
+    border: none;
+    touch-action: manipulation;
+    min-height: 44px;
+    transition: transform 0.2s;
+  }
+  .confirm-yes { background: linear-gradient(135deg, var(--pink), var(--pink-deep)); color: white; border: 2px solid var(--pink-light); }
+  .confirm-no { background: #f5f0f5; color: var(--text-light); border: 2px solid #e5d5e8; }
+  .confirm-yes:active, .confirm-no:active { transform: scale(0.96); }
+
+  /* === Wheel Labels === */
+  .wheel-labels {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .seg-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform-origin: 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .seg-emoji { font-size: clamp(0.85rem, 3vw, 1.3rem); line-height: 1; }
+  .seg-name {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.65rem, 2.4vw, 0.95rem);
+    color: var(--text);
+    font-weight: bold;
+    line-height: 1.15;
+  }
+  .seg-desc {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.55rem, 2vw, 0.8rem);
+    color: var(--text-light);
+    line-height: 1.15;
+  }
+  .seg-label.won .seg-emoji { opacity: 0.3; }
+  .seg-label.won .seg-name { color: #ccc; }
+  .seg-label.won .seg-desc { color: #ddd; }
+  .seg-won-tag {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.5rem, 1.6vw, 0.65rem);
+    color: #ccc;
+    line-height: 1;
+  }
+  .seg-qty-tag {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    font-size: clamp(0.45rem, 1.4vw, 0.6rem);
+    color: var(--pink);
+    line-height: 1;
+  }
+
+  @media (max-width: 480px) {
+    .wheel-area { width: 78vw; height: 78vw; margin: 24px 0 32px 0; }
+    .center-btn { width: 88px; height: 88px; }
+    .center-btn-text { font-size: 1.3rem; }
+    .modal { padding: 26px 18px; }
+    .animal-avatar { width: 52px; height: 52px; }
+    .animal-avatar.lg { width: 64px; height: 64px; }
+    .animal-avatar.xl { border-width: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated gradient background -->
+<div class="bg-gradient"></div>
+
+<!-- Ambient light orbs -->
+<div class="orb"></div>
+<div class="orb"></div>
+<div class="orb"></div>
+<div class="orb"></div>
+
+<!-- Particle canvas -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Golden burst overlay -->
+<div class="golden-burst" id="goldenBurst"></div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Welcome Screen -->
+<div class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-sparkles">✨ 🌸 ✨ 🌸 ✨</div>
+  <div class="welcome-mascot">
+    <div class="animal-avatar xl" onclick="wiggleAvatar(this)">
+      <img src="horse-mascot.png" alt="horse mascot">
+    </div>
+  </div>
+  <h1 class="welcome-title">幸运大转盘</h1>
+  <p class="welcome-subtitle">新春福利 · 转出好运</p>
+  <div class="welcome-companions">
+    <div class="animal-avatar border-lavender" onclick="wiggleAvatar(this)"><img src="pikachu-deco.png" alt="pikachu"></div>
+    <div class="animal-avatar border-mint" onclick="wiggleAvatar(this)"><img src="eevee-deco.png" alt="eevee"></div>
+    <div class="animal-avatar border-peach" onclick="wiggleAvatar(this)"><img src="jigglypuff-deco.png" alt="jigglypuff"></div>
+  </div>
+  <button class="welcome-btn" id="startBtn" onclick="startSession()">开始抽奖 🎀</button>
+  <div class="welcome-deco">🌸 甲午马年 🌸</div>
+</div>
+
+<!-- End Screen -->
+<div class="end-screen" id="endScreen">
+  <div class="welcome-sparkles">🎉 ✨ 🎊 ✨ 🎉</div>
+  <h2 class="end-title">抽奖结束啦!</h2>
+  <p class="end-subtitle" id="endSubtitle">感谢参与, 祝你马年大吉!</p>
+  <div class="end-celebration">
+    <div class="animal-avatar sm border-lavender"><img src="pikachu-deco.png" alt="pikachu"></div>
+    <div class="animal-avatar lg"><img src="horse-mascot.png" alt="horse"></div>
+    <div class="animal-avatar sm border-mint"><img src="eevee-deco.png" alt="eevee"></div>
+    <div class="animal-avatar sm border-peach"><img src="jigglypuff-deco.png" alt="jigglypuff"></div>
+  </div>
+  <div class="end-prizes" id="endPrizeList"></div>
+  <button class="end-btn" onclick="confirmReset()">再来一次 🌸</button>
+</div>
+
+<!-- Main Spinning Screen -->
+<div class="container" id="mainContainer">
+  <header class="header">
+    <div class="header-deco">🌸 甲午马年 🌸</div>
+    <h1 class="title">幸运大转盘</h1>
+    <p class="subtitle">新春福利 · 转出好运</p>
+  </header>
+
+  <div class="wheel-area">
+    <div class="wheel-glow" id="wheelGlow"></div>
+    <div class="speed-lines" id="speedLines"></div>
+    <div class="wheel-outer-ring" id="outerRing"></div>
+    <div class="bulbs" id="bulbs"></div>
+    <div class="pointer-container" id="pointerWrap">
+      <div class="pointer"></div>
+    </div>
+    <div class="wheel-inner-ring">
+      <div class="wheel" id="wheel">
+        <canvas class="wheel-canvas" id="wheelCanvas"></canvas>
+        <div class="wheel-labels" id="wheelLabels"></div>
+      </div>
+    </div>
+    <button class="center-btn" id="spinBtn" onclick="spin()">
+      <span class="center-btn-text">抽奖</span>
+      <span class="center-btn-sub">GO!</span>
+    </button>
+  </div>
+
+  <div class="cheerleader-bar" id="cheerleaderBar">
+    <div class="cheerleader">
+      <div class="speech-bubble" id="bubble0">加油!</div>
+      <div class="animal-avatar sm border-lavender" onclick="wiggleAvatar(this)" id="cheer0"><img src="pikachu-deco.png" alt="pikachu"></div>
+      <span class="cheerleader-name">皮卡丘</span>
+    </div>
+    <div class="cheerleader">
+      <div class="speech-bubble" id="bubble1">好运!</div>
+      <div class="animal-avatar" onclick="wiggleAvatar(this)" id="cheer1"><img src="horse-mascot.png" alt="horse"></div>
+      <span class="cheerleader-name">小马</span>
+    </div>
+    <div class="cheerleader">
+      <div class="speech-bubble" id="bubble2">冲呀!</div>
+      <div class="animal-avatar sm border-mint" onclick="wiggleAvatar(this)" id="cheer2"><img src="eevee-deco.png" alt="eevee"></div>
+      <span class="cheerleader-name">伊布</span>
+    </div>
+    <div class="cheerleader">
+      <div class="speech-bubble" id="bubble3">发财!</div>
+      <div class="animal-avatar sm border-peach" onclick="wiggleAvatar(this)" id="cheer3"><img src="jigglypuff-deco.png" alt="jigglypuff"></div>
+      <span class="cheerleader-name">胖丁</span>
+    </div>
+  </div>
+
+  <div class="controls-row">
+    <span class="remaining" id="remaining">剩余次数: 10 ✨</span>
+    <button class="reset-btn" onclick="confirmReset()">重置 🔄</button>
+  </div>
+
+  <div class="history" id="historySection" style="display:none;">
+    <div class="history-title">🎊 中奖记录 🎊</div>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+  <div class="footer">🐴 马到成功 · 新年快乐 🐴</div>
+</div>
+
+<!-- Prize Result Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-corner tl"></div>
+    <div class="modal-corner tr"></div>
+    <div class="modal-corner bl"></div>
+    <div class="modal-corner br"></div>
+    <div class="modal-mascot-row">
+      <div class="animal-avatar sm border-lavender"><img src="pikachu-deco.png" alt="pikachu"></div>
+      <div class="animal-avatar lg"><img src="horse-mascot.png" alt="horse"></div>
+      <div class="animal-avatar sm border-peach"><img src="jigglypuff-deco.png" alt="jigglypuff"></div>
+    </div>
+    <div class="modal-congrats">恭喜中奖!</div>
+    <div class="modal-prize" id="modalPrize"></div>
+    <div class="modal-desc" id="modalDesc"></div>
+    <div class="modal-actual" id="modalActual"></div>
+    <button class="modal-btn" onclick="closeModal()">好运继续 🌸</button>
+  </div>
+</div>
+
+<!-- Confirm Reset Dialog -->
+<div class="confirm-overlay" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-text">确定要重新开始吗?<br>当前进度将清零哦~</div>
+    <div class="confirm-buttons">
+      <button class="confirm-yes" onclick="resetSession()">确定重置</button>
+      <button class="confirm-no" onclick="closeConfirm()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === Particle System (sakura petals + sparkles) ===
+const pCanvas = document.getElementById('particleCanvas');
+const pCtx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeParticleCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeParticleCanvas();
+window.addEventListener('resize', resizeParticleCanvas);
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * pCanvas.width;
+    this.y = -10 - Math.random() * 50;
+    this.size = 3 + Math.random() * 8;
+    this.speedY = 0.3 + Math.random() * 1;
+    this.speedX = (Math.random() - 0.5) * 0.8;
+    this.rotation = Math.random() * 360;
+    this.rotSpeed = (Math.random() - 0.5) * 3;
+    this.opacity = 0.15 + Math.random() * 0.25;
+    this.type = Math.random() > 0.6 ? 'sparkle' : 'petal';
+    this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = 0.02 + Math.random() * 0.03;
+    const colors = ['#FFB3D9', '#FFE88D', '#D4A5FF', '#A8E6CF', '#FFCBA4', '#87CEEB'];
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+  }
+  update() {
+    this.y += this.speedY;
+    this.wobble += this.wobbleSpeed;
+    this.x += this.speedX + Math.sin(this.wobble) * 0.5;
+    this.rotation += this.rotSpeed;
+    if (this.y > pCanvas.height + 20) this.reset();
+  }
+  draw() {
+    pCtx.save();
+    pCtx.translate(this.x, this.y);
+    pCtx.rotate((this.rotation * Math.PI) / 180);
+    pCtx.globalAlpha = this.opacity;
+    if (this.type === 'sparkle') {
+      pCtx.fillStyle = this.color;
+      const s = this.size * 0.5;
+      pCtx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const angle = (i * Math.PI) / 2;
+        pCtx.lineTo(Math.cos(angle) * s, Math.sin(angle) * s);
+        pCtx.lineTo(Math.cos(angle + Math.PI / 4) * s * 0.4, Math.sin(angle + Math.PI / 4) * s * 0.4);
+      }
+      pCtx.closePath();
+      pCtx.fill();
+    } else {
+      pCtx.fillStyle = this.color;
+      pCtx.beginPath();
+      pCtx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+    pCtx.restore();
+  }
+}
+
+for (let i = 0; i < 40; i++) {
+  const p = new Particle();
+  p.y = Math.random() * pCanvas.height;
+  particles.push(p);
+}
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// === Speed Lines ===
+function createSpeedLines() {
+  const container = document.getElementById('speedLines');
+  container.innerHTML = '';
+  for (let i = 0; i < 16; i++) {
+    const line = document.createElement('div');
+    line.className = 'speed-line';
+    const angle = (i / 16) * 360;
+    const dist = 120 + Math.random() * 60;
+    line.style.cssText = `
+      transform: rotate(${angle}deg) translateY(-${dist}px);
+      height: ${20 + Math.random() * 30}px;
+      animation-delay: ${Math.random() * 0.4}s;
+    `;
+    container.appendChild(line);
+  }
+}
+
+// === Prize Data ===
+const prizes = [
+  { name: '甜启新岁', desc: '万事顺遂', qty: 1, emoji: '🍰', prize: '巧克力' },
+  { name: '执笔为剑', desc: '前程似锦', qty: 1, emoji: '🖊️', prize: '派克钢笔套装' },
+  { name: '甜甜蜜蜜', desc: '顺顺利利', qty: 1, emoji: '🍬', prize: '蜂蜜饼干' },
+  { name: '能量十足', desc: '一路坦途', qty: 1, emoji: '⚡', prize: '华为充电宝' },
+  { name: '马上暴富', desc: '财源滚滚', qty: 1, emoji: '💰', prize: '200元现金大红包' },
+  { name: '盲盒一开', desc: '福气自来', qty: 2, emoji: '🎁', prize: '快手盲盒' },
+  { name: '吉祥如意', desc: '喜气盈门', qty: 2, emoji: '🧧', prize: '马年限定春联+磁吸手机支架' },
+  { name: '硕果飘香', desc: '富贵安康', qty: 1, emoji: '🍜', prize: '越南腰果' },
+];
+
+const totalSegments = prizes.length;
+const segAngle = 360 / totalSegments;
+const MAX_SPINS = 10;
+
+let currentRotation = 0;
+let isSpinning = false;
+let remainingSpins = MAX_SPINS;
+let wonPrizeIndices = new Set();
+let prizeRemainingQty = prizes.map(p => p.qty);
+let history = [];
+
+const cheerPhrases = [
+  ['加油!', '好运来!', '转转转!', '冲鸭!', '耶~'],
+  ['马到成功!', '发大财!', '好运!', '中大奖!', '嘿嘿~'],
+  ['冲呀!', '厉害!', '太棒了!', '继续!', '哇~'],
+  ['发财!', '恭喜!', '喵~', '幸运!', '妙!'],
+];
+
+const segColors = [
+  { bg: '#FFF0F5', edge: '#FFD6E8' },
+  { bg: '#FFF8E1', edge: '#FFE9A0' },
+  { bg: '#F0FFF4', edge: '#C8F7D5' },
+  { bg: '#FFF3E0', edge: '#FFD4A8' },
+  { bg: '#F3E5F5', edge: '#E1BEE7' },
+  { bg: '#E8F5E9', edge: '#C8E6C9' },
+  { bg: '#FFF0F5', edge: '#FFD6E8' },
+  { bg: '#E3F2FD', edge: '#BBDEFB' },
+];
+
+function wiggleAvatar(el) {
+  el.classList.remove('wiggle');
+  void el.offsetWidth;
+  el.classList.add('wiggle');
+  setTimeout(() => el.classList.remove('wiggle'), 500);
+}
+
+// === Spin Effects ===
+function activateSpinEffects() {
+  document.getElementById('wheelGlow').classList.add('active');
+  document.getElementById('outerRing').classList.add('active');
+  document.getElementById('bulbs').classList.add('active');
+  document.getElementById('pointerWrap').classList.add('active');
+  document.getElementById('speedLines').classList.add('active');
+}
+
+function deactivateSpinEffects() {
+  document.getElementById('wheelGlow').classList.remove('active');
+  document.getElementById('outerRing').classList.remove('active');
+  document.getElementById('bulbs').classList.remove('active');
+  document.getElementById('pointerWrap').classList.remove('active');
+  document.getElementById('speedLines').classList.remove('active');
+}
+
+// === Cheerleaders ===
+let cheerInterval = null;
+
+function cheerleadersCheer() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('cheer' + i).classList.add('cheer');
+    const bubble = document.getElementById('bubble' + i);
+    bubble.textContent = cheerPhrases[i][Math.floor(Math.random() * cheerPhrases[i].length)];
+    bubble.classList.add('show');
+  }
+}
+
+function cheerleadersCalm() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('cheer' + i).classList.remove('cheer');
+    document.getElementById('bubble' + i).classList.remove('show');
+  }
+}
+
+function startCheerCycle() {
+  cheerleadersCheer();
+  cheerInterval = setInterval(() => {
+    for (let i = 0; i < 4; i++) {
+      const bubble = document.getElementById('bubble' + i);
+      bubble.textContent = cheerPhrases[i][Math.floor(Math.random() * cheerPhrases[i].length)];
+    }
+  }, 1000);
+}
+
+function stopCheerCycle() {
+  if (cheerInterval) { clearInterval(cheerInterval); cheerInterval = null; }
+  const winPhrases = ['耶!', '恭喜!', '太棒了!', '好运!'];
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('bubble' + i).textContent = winPhrases[i];
+  }
+  setTimeout(() => cheerleadersCalm(), 2500);
+}
+
+// === Win Effects ===
+function triggerWinEffects() {
+  // Golden burst
+  const burst = document.getElementById('goldenBurst');
+  burst.classList.add('flash');
+  setTimeout(() => burst.classList.remove('flash'), 800);
+
+  // Screen shake
+  document.getElementById('mainContainer').classList.add('shake');
+  setTimeout(() => document.getElementById('mainContainer').classList.remove('shake'), 400);
+
+  // Flying hearts
+  launchFlyingHearts();
+
+  // Confetti + Fireworks
+  launchConfetti();
+  launchFireworks();
+}
+
+function launchFlyingHearts() {
+  const hearts = ['💖', '✨', '🌟', '💫', '🎉', '🌸', '💝'];
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'flying-heart';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = (20 + Math.random() * 60) + '%';
+      h.style.top = (40 + Math.random() * 30) + '%';
+      h.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+      h.style.animationDelay = (Math.random() * 0.3) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 2500);
+    }, i * 80);
+  }
+}
+
+// === Wheel Drawing ===
+function drawWheel() {
+  const canvas = document.getElementById('wheelCanvas');
+  const size = canvas.parentElement.clientWidth;
+  if (size === 0) return;
+  const dpr = window.devicePixelRatio || 2;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.style.width = size + 'px';
+  canvas.style.height = size + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const cx = size / 2, cy = size / 2;
+  const radius = cx - 3;
+  const anglePerSegment = (2 * Math.PI) / totalSegments;
+
+  for (let i = 0; i < totalSegments; i++) {
+    const startAngle = i * anglePerSegment - Math.PI / 2;
+    const endAngle = startAngle + anglePerSegment;
+    const isWon = wonPrizeIndices.has(i);
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius, startAngle, endAngle);
+    ctx.closePath();
+
+    if (isWon) {
+      ctx.fillStyle = '#F0F0F0';
+      ctx.fill();
+    } else {
+      const grad = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.3, segColors[i].bg);
+      grad.addColorStop(1, segColors[i].edge);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(startAngle) * radius, cy + Math.sin(startAngle) * radius);
+    ctx.strokeStyle = isWon ? 'rgba(200,200,200,0.4)' : 'rgba(255,126,179,0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  const lastAngle = (totalSegments - 1) * anglePerSegment - Math.PI / 2 + anglePerSegment;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(lastAngle) * radius, cy + Math.sin(lastAngle) * radius);
+  ctx.strokeStyle = 'rgba(255,126,179,0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const centerGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.08);
+  centerGrad.addColorStop(0, '#FFD6E8');
+  centerGrad.addColorStop(1, '#FFB3D9');
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.05, 0, Math.PI * 2);
+  ctx.fillStyle = centerGrad;
+  ctx.fill();
+
+  renderLabels(size, radius);
+}
+
+function renderLabels(size, radius) {
+  const container = document.getElementById('wheelLabels');
+  container.innerHTML = '';
+  const anglePerSegment = 360 / totalSegments;
+  const labelDist = radius * 0.6;
+
+  for (let i = 0; i < totalSegments; i++) {
+    const isWon = wonPrizeIndices.has(i);
+    const angleDeg = i * anglePerSegment + anglePerSegment / 2 - 90;
+
+    const label = document.createElement('div');
+    label.className = 'seg-label' + (isWon ? ' won' : '');
+    label.style.transform = `rotate(${angleDeg}deg) translate(${labelDist}px) rotate(90deg) translate(-50%, -50%)`;
+
+    let html = `<span class="seg-emoji">${prizes[i].emoji}</span>`;
+    html += `<span class="seg-name">${prizes[i].name}</span>`;
+    html += `<span class="seg-desc">${prizes[i].desc}</span>`;
+    if (isWon) {
+      html += `<span class="seg-won-tag">已抽</span>`;
+    } else if (prizes[i].qty > 1 && prizeRemainingQty[i] < prizes[i].qty) {
+      html += `<span class="seg-qty-tag">剩${prizeRemainingQty[i]}份</span>`;
+    }
+
+    label.innerHTML = html;
+    container.appendChild(label);
+  }
+}
+
+function createBulbs() {
+  const container = document.getElementById('bulbs');
+  const numBulbs = 24;
+  const rect = container.getBoundingClientRect();
+  const cxB = rect.width / 2, cyB = rect.height / 2;
+  const r = rect.width / 2 - 5;
+
+  for (let i = 0; i < numBulbs; i++) {
+    const angle = (i / numBulbs) * Math.PI * 2 - Math.PI / 2;
+    const bulb = document.createElement('div');
+    bulb.className = i % 2 === 0 ? 'bulb' : 'bulb alt';
+    bulb.style.left = (cxB + Math.cos(angle) * r - 5) + 'px';
+    bulb.style.top = (cyB + Math.sin(angle) * r - 5) + 'px';
+    container.appendChild(bulb);
+  }
+}
+
+function getAvailableIndices() {
+  return Array.from({length: totalSegments}, (_, i) => i).filter(i => prizeRemainingQty[i] > 0);
+}
+
+function isSessionOver() {
+  return remainingSpins <= 0 || getAvailableIndices().length === 0;
+}
+
+function spin() {
+  if (isSpinning || isSessionOver()) return;
+  isSpinning = true;
+
+  const btn = document.getElementById('spinBtn');
+  btn.classList.add('disabled');
+
+  const available = getAvailableIndices();
+  if (available.length === 0) {
+    isSpinning = false;
+    btn.classList.remove('disabled');
+    showEndScreen();
+    return;
+  }
+  const prizeIndex = available[Math.floor(Math.random() * available.length)];
+
+  const targetAngle = 360 - (prizeIndex * segAngle + segAngle / 2);
+  const spins = 5 + Math.floor(Math.random() * 3);
+  const totalRotation = currentRotation + spins * 360 + targetAngle - (currentRotation % 360);
+
+  const wheel = document.getElementById('wheel');
+  wheel.classList.add('spinning');
+  wheel.style.transform = `rotate(${totalRotation}deg)`;
+  currentRotation = totalRotation;
+
+  // Activate all spin effects
+  activateSpinEffects();
+  startCheerCycle();
+
+  setTimeout(() => {
+    isSpinning = false;
+    wheel.classList.remove('spinning');
+
+    deactivateSpinEffects();
+    stopCheerCycle();
+
+    remainingSpins--;
+    prizeRemainingQty[prizeIndex]--;
+    if (prizeRemainingQty[prizeIndex] <= 0) {
+      wonPrizeIndices.add(prizeIndex);
+    }
+    drawWheel();
+
+    const remEl = document.getElementById('remaining');
+    remEl.textContent = `剩余次数: ${remainingSpins} ✨`;
+    remEl.classList.remove('exhausted');
+    if (isSessionOver()) {
+      remEl.textContent = '抽奖结束啦~';
+      remEl.classList.add('exhausted');
+    }
+
+    // Trigger dramatic win effects
+    triggerWinEffects();
+
+    showResult(prizes[prizeIndex]);
+    history.push(prizes[prizeIndex]);
+    updateHistory();
+
+    if (!isSessionOver()) {
+      btn.classList.remove('disabled');
+    }
+  }, 5200);
+}
+
+function showResult(prize) {
+  document.getElementById('modalPrize').textContent = `${prize.emoji} ${prize.name}`;
+  document.getElementById('modalDesc').textContent = prize.desc;
+  document.getElementById('modalActual').textContent = `🎁 奖品: ${prize.prize}`;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  if (isSessionOver()) setTimeout(() => showEndScreen(), 300);
+}
+
+function updateHistory() {
+  const section = document.getElementById('historySection');
+  const list = document.getElementById('historyList');
+  section.style.display = 'block';
+  list.innerHTML = '';
+  history.forEach((p, i) => {
+    const item = document.createElement('span');
+    item.className = 'history-item';
+    item.textContent = `${p.emoji} ${p.name} · ${p.prize}`;
+    item.style.animationDelay = `${i * 0.08}s`;
+    list.appendChild(item);
+  });
+}
+
+function startSession() {
+  const welcome = document.getElementById('welcomeScreen');
+  welcome.classList.add('hidden');
+  setTimeout(() => { welcome.style.display = 'none'; }, 600);
+  drawWheel();
+  createBulbs();
+  createSpeedLines();
+}
+
+function showEndScreen() {
+  document.getElementById('endScreen').classList.add('show');
+  const prizeList = document.getElementById('endPrizeList');
+  prizeList.innerHTML = '';
+
+  if (history.length === 0) {
+    prizeList.innerHTML = '<div class="end-no-prizes">本次没有中奖, 下次好运~</div>';
+  } else {
+    document.getElementById('endSubtitle').textContent = `共抽中 ${history.length} 个奖品, 马年大吉!`;
+    history.forEach((p, i) => {
+      const item = document.createElement('div');
+      item.className = 'end-prize-item';
+      item.style.animationDelay = `${i * 0.12}s`;
+      item.innerHTML = `
+        <span class="end-prize-num">${p.emoji}</span>
+        <span class="end-prize-name">${p.name}</span>
+        <span class="end-prize-actual">${p.prize}</span>
+      `;
+      prizeList.appendChild(item);
+    });
+  }
+  // Celebration effects
+  launchConfetti();
+  launchFireworks();
+}
+
+function confirmReset() {
+  document.getElementById('confirmDialog').classList.add('show');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmDialog').classList.remove('show');
+}
+
+function resetSession() {
+  closeConfirm();
+  currentRotation = 0;
+  isSpinning = false;
+  remainingSpins = MAX_SPINS;
+  wonPrizeIndices = new Set();
+  prizeRemainingQty = prizes.map(p => p.qty);
+  history = [];
+
+  const wheel = document.getElementById('wheel');
+  wheel.classList.remove('spinning');
+  wheel.style.transform = 'rotate(0deg)';
+
+  document.getElementById('remaining').textContent = `剩余次数: ${MAX_SPINS} ✨`;
+  document.getElementById('remaining').classList.remove('exhausted');
+  document.getElementById('spinBtn').classList.remove('disabled');
+  document.getElementById('historySection').style.display = 'none';
+  document.getElementById('historyList').innerHTML = '';
+
+  cheerleadersCalm();
+  deactivateSpinEffects();
+
+  document.getElementById('endScreen').classList.remove('show');
+  const welcome = document.getElementById('welcomeScreen');
+  welcome.style.display = 'flex';
+  welcome.classList.remove('hidden');
+
+  drawWheel();
+}
+
+// Enhanced confetti
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#FF7EB3', '#FFD700', '#D4A5FF', '#A8E6CF', '#FFB3D9', '#87CEEB', '#FFCBA4'];
+  const shapes = ['50%', '3px', '50% 0 50% 50%'];
+
+  for (let i = 0; i < 100; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+    const size = 5 + Math.random() * 12;
+
+    conf.style.cssText = `
+      left: ${Math.random() * 100}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color};
+      border-radius: ${shape};
+      animation-duration: ${1.8 + Math.random() * 2.5}s;
+      animation-delay: ${Math.random() * 1}s;
+      opacity: 0.9;
+    `;
+    container.appendChild(conf);
+    setTimeout(() => conf.remove(), 4500);
+  }
+}
+
+function launchFireworks() {
+  const colors = ['#FF7EB3', '#FFD700', '#D4A5FF', '#A8E6CF', '#FFB3D9'];
+
+  for (let f = 0; f < 5; f++) {
+    setTimeout(() => {
+      const fw = document.createElement('div');
+      fw.className = 'firework';
+      fw.style.left = (10 + Math.random() * 80) + '%';
+      fw.style.top = (5 + Math.random() * 50) + '%';
+      document.body.appendChild(fw);
+
+      for (let i = 0; i < 24; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'spark';
+        const angle = (i / 24) * Math.PI * 2;
+        const dist = 50 + Math.random() * 80;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        spark.style.cssText = `background: ${color}; box-shadow: 0 0 8px ${color};`;
+
+        spark.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) scale(0.1)`, opacity: 0 }
+        ], {
+          duration: 900 + Math.random() * 500,
+          easing: 'cubic-bezier(0, 0.9, 0.3, 1)',
+          fill: 'forwards'
+        });
+
+        fw.appendChild(spark);
+      }
+      setTimeout(() => fw.remove(), 1800);
+    }, f * 250);
+  }
+}
+
+window.addEventListener('load', () => { drawWheel(); });
+
+window.addEventListener('resize', () => {
+  drawWheel();
+  const bulbsEl = document.getElementById('bulbs');
+  if (bulbsEl.children.length > 0) {
+    bulbsEl.innerHTML = '';
+    createBulbs();
+  }
+});
+
+document.getElementById('modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.getElementById('confirmDialog').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeConfirm();
+});
+</script>
+
+</body>
+</html>

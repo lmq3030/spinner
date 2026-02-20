@@ -1,0 +1,12 @@
+.vercel
+.claude
+
+# Screenshot files from development/testing
+*.png
+!horse-mascot.png
+!pikachu-deco.png
+!eevee-deco.png
+!jigglypuff-deco.png
+
+# Design assets no longer needed
+design.jpg
